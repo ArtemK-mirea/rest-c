@@ -1,0 +1,54 @@
+digraph jsonstring {
+  graph [rankdir=TB, splines=polyline, nodesep=0.35, ranksep=0.24, fontname="Arial", fontsize=11, bgcolor="white", pad=0.12];
+  node [fontname="Arial", fontsize=11, shape=box, style="filled", fillcolor="white", color="black", penwidth=1.0, margin="0.10,0.04"];
+  edge [fontname="Arial", fontsize=10, color="black", penwidth=0.9, arrowsize=0.6];
+
+  start [shape=box, style="rounded,filled", label="Начало jsonString()"];
+  in [shape=parallelogram, label="body, key"];
+  p1 [label="needle = \"\\\"\" + key + \"\\\"\""];
+  p2 [label="pos = body.find(needle)"];
+  d1 [shape=diamond, label="pos == npos?"];
+  r1 [shape=parallelogram, label="return \"\""];
+  p3 [label="pos = body.find(':', pos + needle.size())"];
+  d2 [shape=diamond, label="pos == npos?"];
+  r2 [shape=parallelogram, label="return \"\""];
+  p4 [label="pos = body.find('\"', pos + 1)"];
+  d3 [shape=diamond, label="pos == npos?"];
+  r3 [shape=parallelogram, label="return \"\""];
+  p5 [label="result = \"\"; escape = false\ni = pos + 1"];
+  loop [shape=hexagon, label="i < body.size()"];
+  d4 [shape=diamond, label="escape?"];
+  p6 [label="добавить символ\nescape = false\ni++"];
+  d5 [shape=diamond, label="c == '\\\\'?"];
+  p7 [label="escape = true\ni++"];
+  d6 [shape=diamond, label="c == '\"'?"];
+  r4 [shape=parallelogram, label="return result"];
+  p8 [label="result += c\ni++"];
+  end [shape=box, style="rounded,filled", label="Конец"];
+
+  start -> in -> p1 -> p2 -> d1;
+  d1 -> r1 [label="да"];
+  d1 -> p3 [label="нет"];
+  p3 -> d2;
+  d2 -> r2 [label="да"];
+  d2 -> p4 [label="нет"];
+  p4 -> d3;
+  d3 -> r3 [label="да"];
+  d3 -> p5 [label="нет"];
+  p5 -> loop;
+  loop -> d4 [label="да"];
+  d4 -> p6 [label="да"];
+  d4 -> d5 [label="нет"];
+  d5 -> p7 [label="да"];
+  d5 -> d6 [label="нет"];
+  d6 -> r4 [label="да"];
+  d6 -> p8 [label="нет"];
+  p6 -> loop;
+  p7 -> loop;
+  p8 -> loop;
+  loop -> r4 [label="нет"];
+  r1 -> end [style=dashed];
+  r2 -> end [style=dashed];
+  r3 -> end [style=dashed];
+  r4 -> end;
+}

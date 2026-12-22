@@ -1,0 +1,57 @@
+digraph validate {
+  graph [rankdir=TB, splines=polyline, nodesep=0.40, ranksep=0.26, fontname="Arial", fontsize=12, bgcolor="white", pad=0.15];
+  node [fontname="Arial", fontsize=12, shape=box, style="filled", fillcolor="white", color="black", penwidth=1.1, margin="0.12,0.05"];
+  edge [fontname="Arial", fontsize=11, color="black", penwidth=1.0, arrowsize=0.65];
+
+  start [shape=box, style="rounded,filled", label="Начало validate()"];
+  in [shape=parallelogram, label="in: Input"];
+  p1 [label="Проверить enterprise, годы,\nвыручку, выпуск, items.empty()"];
+  d1 [shape=diamond, label="Есть ошибка?"];
+  e1 [shape=parallelogram, label="return \"...\""];
+  loop [shape=hexagon, label="Для каждого item из in.items"];
+  p2 [label="Проверить code и name"];
+  d2 [shape=diamond, label="Пустые?"];
+  e2 [shape=parallelogram, label="return \"item code and name\nmust not be empty\""];
+  p3 [label="codes.insert(item.code)"];
+  d3 [shape=diamond, label="Код уже был?"];
+  e3 [shape=parallelogram, label="return \"duplicate item code: ...\""];
+  p4 [label="Проверить item.group"];
+  d4 [shape=diamond, label="Группа известна?"];
+  e4 [shape=parallelogram, label="return \"unknown group: ...\""];
+  p5 [label="Проверить item.base >= 0\nи item.current >= 0"];
+  d5 [shape=diamond, label="Есть минус?"];
+  e5 [shape=parallelogram, label="return \"item costs must be >= 0\""];
+  p6 [label="base_total += item.base\ncurrent_total += item.current"];
+  d6 [shape=diamond, label="Итоги > 0?"];
+  e6 [shape=parallelogram, label="return \"total costs must be > 0\""];
+  ok [shape=parallelogram, label="return \"\""];
+  end [shape=box, style="rounded,filled", label="Конец"];
+
+  start -> in -> p1 -> d1;
+  d1 -> e1 [label="да"];
+  d1 -> loop [label="нет"];
+  loop -> p2 [label="да"];
+  p2 -> d2;
+  d2 -> e2 [label="да"];
+  d2 -> p3 [label="нет"];
+  p3 -> d3;
+  d3 -> e3 [label="да"];
+  d3 -> p4 [label="нет"];
+  p4 -> d4;
+  d4 -> e4 [label="нет"];
+  d4 -> p5 [label="да"];
+  p5 -> d5;
+  d5 -> e5 [label="да"];
+  d5 -> p6 [label="нет"];
+  p6 -> loop;
+  loop -> d6 [label="нет"];
+  d6 -> e6 [label="нет"];
+  d6 -> ok [label="да"];
+  ok -> end;
+  e1 -> end [style=dashed];
+  e2 -> end [style=dashed];
+  e3 -> end [style=dashed];
+  e4 -> end [style=dashed];
+  e5 -> end [style=dashed];
+  e6 -> end [style=dashed];
+}

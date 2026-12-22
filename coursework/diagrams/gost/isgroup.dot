@@ -1,0 +1,22 @@
+digraph isgroup {
+  graph [rankdir=TB, splines=polyline, nodesep=0.30, ranksep=0.20, fontname="Arial", fontsize=10, bgcolor="white", pad=0.08];
+  node [fontname="Arial", fontsize=10, shape=box, style="filled", fillcolor="white", color="black", penwidth=0.9, margin="0.08,0.03"];
+  edge [fontname="Arial", fontsize=9, color="black", penwidth=0.8, arrowsize=0.5];
+  start [shape=box, style="rounded,filled", label="Начало isGroup()"];
+  in [shape=parallelogram, label="group"];
+  d1 [shape=diamond, label="group == material?"];
+  d2 [shape=diamond, label="group == labor?"];
+  d3 [shape=diamond, label="group == social?"];
+  d4 [shape=diamond, label="group == depreciation?"];
+  d5 [shape=diamond, label="group == other?"];
+  t [shape=parallelogram, label="return true"];
+  f [shape=parallelogram, label="return false"];
+  end [shape=box, style="rounded,filled", label="Конец"];
+  start -> in -> d1;
+  d1 -> t [label="да"]; d1 -> d2 [label="нет"];
+  d2 -> t [label="да"]; d2 -> d3 [label="нет"];
+  d3 -> t [label="да"]; d3 -> d4 [label="нет"];
+  d4 -> t [label="да"]; d4 -> d5 [label="нет"];
+  d5 -> t [label="да"]; d5 -> f [label="нет"];
+  t -> end; f -> end;
+}

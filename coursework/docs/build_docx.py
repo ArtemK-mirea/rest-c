@@ -220,7 +220,7 @@ def add_figure(doc, rel_path, caption):
     with Image.open(path) as image:
         w_px, h_px = image.size
     aspect = w_px / h_px
-    max_w, max_h = 16.0, 16.0
+    max_w, max_h = 17.0, 21.0
     width = min(max_w, max_h * aspect)
     p = doc.add_paragraph()
     p.paragraph_format.first_line_indent = Cm(0)
@@ -548,11 +548,14 @@ def add_appendices(doc):
     add_code_appendix(doc, "ПРИЛОЖЕНИЕ Б. Листинг task.hpp",
                       "src/modules/individual/task.hpp", CODE_FILES[1][1])
 
-    p = doc.add_paragraph("ПРИЛОЖЕНИЕ В. Блок-схема алгоритма", style="Heading 1")
+    p = doc.add_paragraph("ПРИЛОЖЕНИЕ В. Блок-схемы вспомогательных функций", style="Heading 1")
     p.paragraph_format.page_break_before = True
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    add_figure(doc, "diagrams/fig2_module.png", "Рисунок В.1 — Обработка запроса индивидуальным модулем")
-    add_figure(doc, "diagrams/fig3_calc.png", "Рисунок В.2 — Шаги функции calculate()")
+    add_figure(doc, "diagrams/gost/jsonstring.png", "Рисунок В.1 — Блок-схема функции jsonString()")
+    add_figure(doc, "diagrams/gost/jsonnumber.png", "Рисунок В.2 — Блок-схема функции jsonNumber()")
+    add_figure(doc, "diagrams/gost/jsonobjects.png", "Рисунок В.3 — Блок-схема функции jsonObjects()")
+    add_figure(doc, "diagrams/gost/helpers1.png", "Рисунок В.4 — Блок-схемы функций isGroup() и groupName()")
+    add_figure(doc, "diagrams/gost/helpers2.png", "Рисунок В.5 — Блок-схемы функций share() и round4()")
 
     p = doc.add_paragraph("ПРИЛОЖЕНИЕ Г. Скриншоты тестирования", style="Heading 1")
     p.paragraph_format.page_break_before = True

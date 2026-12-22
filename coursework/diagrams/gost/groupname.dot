@@ -1,0 +1,21 @@
+digraph groupname {
+  graph [rankdir=TB, splines=polyline, nodesep=0.30, ranksep=0.20, fontname="Arial", fontsize=10, bgcolor="white", pad=0.08];
+  node [fontname="Arial", fontsize=10, shape=box, style="filled", fillcolor="white", color="black", penwidth=0.9, margin="0.08,0.03"];
+  edge [fontname="Arial", fontsize=9, color="black", penwidth=0.8, arrowsize=0.5];
+  start [shape=box, style="rounded,filled", label="Начало groupName()"];
+  in [shape=parallelogram, label="group"];
+  d1 [shape=diamond, label="material?"]; r1 [shape=parallelogram, label="return \"Материальные затраты\""];
+  d2 [shape=diamond, label="labor?"]; r2 [shape=parallelogram, label="return \"Оплата труда\""];
+  d3 [shape=diamond, label="social?"]; r3 [shape=parallelogram, label="return \"Страховые взносы\""];
+  d4 [shape=diamond, label="depreciation?"]; r4 [shape=parallelogram, label="return \"Амортизация\""];
+  d5 [shape=diamond, label="other?"]; r5 [shape=parallelogram, label="return \"Прочие затраты\""];
+  r6 [shape=parallelogram, label="return \"Неизвестная группа\""];
+  end [shape=box, style="rounded,filled", label="Конец"];
+  start -> in -> d1;
+  d1 -> r1 [label="да"]; d1 -> d2 [label="нет"];
+  d2 -> r2 [label="да"]; d2 -> d3 [label="нет"];
+  d3 -> r3 [label="да"]; d3 -> d4 [label="нет"];
+  d4 -> r4 [label="да"]; d4 -> d5 [label="нет"];
+  d5 -> r5 [label="да"]; d5 -> r6 [label="нет"];
+  r1 -> end; r2 -> end; r3 -> end; r4 -> end; r5 -> end; r6 -> end;
+}

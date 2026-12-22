@@ -1,0 +1,56 @@
+digraph jsonobjects {
+  graph [rankdir=TB, splines=polyline, nodesep=0.40, ranksep=0.22, fontname="Arial", fontsize=11, bgcolor="white", pad=0.12];
+  node [fontname="Arial", fontsize=11, shape=box, style="filled", fillcolor="white", color="black", penwidth=1.0, margin="0.10,0.04"];
+  edge [fontname="Arial", fontsize=10, color="black", penwidth=0.9, arrowsize=0.6];
+
+  start [shape=box, style="rounded,filled", label="Начало jsonObjects()"];
+  in [shape=parallelogram, label="body, key"];
+  p1 [label="result.clear(); needle = \"\\\"\" + key + \"\\\"\"\npos = body.find(needle)"];
+  d1 [shape=diamond, label="pos == npos?"];
+  r1 [shape=parallelogram, label="return result"];
+  p2 [label="array_pos = body.find('[', pos + needle.size())"];
+  d2 [shape=diamond, label="array_pos == npos?"];
+  r2 [shape=parallelogram, label="return result"];
+  p3 [label="in_string = false; escape = false\ndepth = 0; start = npos\ni = array_pos + 1"];
+  loop [shape=hexagon, label="i < body.size()"];
+  d3 [shape=diamond, label="in_string?"];
+  p4 [label="if (escape) escape = false\nelse if (c == '\\\\') escape = true\nelse if (c == '\"') in_string = false\ni++"];
+  d4 [shape=diamond, label="c == '\"'?"];
+  p5 [label="in_string = true\ni++"];
+  d5 [shape=diamond, label="c == '{'?"];
+  p6 [label="if (depth == 0) start = i\ndepth++\ni++"];
+  d6 [shape=diamond, label="c == '}'?"];
+  p7 [label="if (depth > 0) depth--\nif (depth == 0 && start != npos)\n  result.push_back(substr)\n  start = npos\ni++"];
+  d7 [shape=diamond, label="c == ']'\nи depth == 0?"];
+  r3 [shape=parallelogram, label="return result"];
+  p8 [label="i++"];
+  end [shape=box, style="rounded,filled", label="Конец"];
+
+  start -> in -> p1 -> d1;
+  d1 -> r1 [label="да"];
+  d1 -> p2 [label="нет"];
+  p2 -> d2;
+  d2 -> r2 [label="да"];
+  d2 -> p3 [label="нет"];
+  p3 -> loop;
+  loop -> d3 [label="да"];
+  d3 -> p4 [label="да"];
+  d3 -> d4 [label="нет"];
+  d4 -> p5 [label="да"];
+  d4 -> d5 [label="нет"];
+  d5 -> p6 [label="да"];
+  d5 -> d6 [label="нет"];
+  d6 -> p7 [label="да"];
+  d6 -> d7 [label="нет"];
+  d7 -> r3 [label="да"];
+  d7 -> p8 [label="нет"];
+  p4 -> loop;
+  p5 -> loop;
+  p6 -> loop;
+  p7 -> loop;
+  p8 -> loop;
+  loop -> r3 [label="нет"];
+  r1 -> end [style=dashed];
+  r2 -> end [style=dashed];
+  r3 -> end;
+}

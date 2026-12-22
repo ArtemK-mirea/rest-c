@@ -1,0 +1,35 @@
+digraph calculate2 {
+  graph [rankdir=TB, splines=polyline, nodesep=0.40, ranksep=0.24, fontname="Arial", fontsize=11, bgcolor="white", pad=0.12];
+  node [fontname="Arial", fontsize=11, shape=box, style="filled", fillcolor="white", color="black", penwidth=1.0, margin="0.10,0.04"];
+  edge [fontname="Arial", fontsize=10, color="black", penwidth=0.9, arrowsize=0.6];
+
+  conn [shape=circle, label="1"];
+  p1 [label="order = [0, 1, ..., in.items.size() - 1]\nsort(order): current по убыванию,\nпри равенстве — code по возрастанию"];
+  p2 [label="cumulative = 0; position = 1"];
+  loop [shape=hexagon, label="Для каждого index из order"];
+  p3 [label="item = in.items[index]\npart = share(item.current, current_total)\ncumulative += part\nif (cumulative > 100) cumulative = 100"];
+  d1 [shape=diamond, label="cumulative <= 80?"];
+  d2 [shape=diamond, label="cumulative <= 95?"];
+  p4 [label="abc_class = \"A\""];
+  p5 [label="abc_class = \"B\""];
+  p6 [label="abc_class = \"C\""];
+  p7 [label="position++; out.abc.push_back(a)"];
+  p8 [label="out.cost_base = base_total / base_revenue\nout.cost_current = current_total / current_revenue\nout.cost_delta = current - base\nout.cost_impact = (current_total - base_total) / base_revenue\nout.revenue_impact = current_total / current_revenue\n  - current_total / base_revenue"];
+  p9 [label="out.unit_base = base_total / base_output\nout.unit_current = current_total / current_output\nout.unit_delta = current - base\nout.output_impact = (current_output - base_output) * unit_base\nout.unit_impact = current_output * (unit_current - unit_base)"];
+  r [shape=parallelogram, label="return out"];
+  end [shape=box, style="rounded,filled", label="Конец"];
+
+  conn -> p1 -> p2 -> loop;
+  loop -> p3 [label="да"];
+  p3 -> d1;
+  d1 -> p4 [label="да"];
+  d1 -> d2 [label="нет"];
+  d2 -> p5 [label="да"];
+  d2 -> p6 [label="нет"];
+  p4 -> p7;
+  p5 -> p7;
+  p6 -> p7;
+  p7 -> loop;
+  loop -> p8 [label="нет"];
+  p8 -> p9 -> r -> end;
+}

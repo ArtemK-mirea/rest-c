@@ -1,0 +1,14 @@
+digraph share {
+  graph [rankdir=TB, splines=polyline, nodesep=0.30, ranksep=0.20, fontname="Arial", fontsize=10, bgcolor="white", pad=0.08];
+  node [fontname="Arial", fontsize=10, shape=box, style="filled", fillcolor="white", color="black", penwidth=0.9, margin="0.08,0.03"];
+  edge [fontname="Arial", fontsize=9, color="black", penwidth=0.8, arrowsize=0.5];
+  start [shape=box, style="rounded,filled", label="Начало share()"];
+  in [shape=parallelogram, label="part, whole"];
+  d [shape=diamond, label="whole > 0?"];
+  t [shape=parallelogram, label="return part / whole * 100"];
+  f [shape=parallelogram, label="return 0.0"];
+  end [shape=box, style="rounded,filled", label="Конец"];
+  start -> in -> d;
+  d -> t [label="да"]; d -> f [label="нет"];
+  t -> end; f -> end;
+}

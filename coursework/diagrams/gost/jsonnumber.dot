@@ -1,0 +1,34 @@
+digraph jsonnumber {
+  graph [rankdir=TB, splines=polyline, nodesep=0.35, ranksep=0.25, fontname="Arial", fontsize=11, bgcolor="white", pad=0.12];
+  node [fontname="Arial", fontsize=11, shape=box, style="filled", fillcolor="white", color="black", penwidth=1.0, margin="0.10,0.04"];
+  edge [fontname="Arial", fontsize=10, color="black", penwidth=0.9, arrowsize=0.6];
+
+  start [shape=box, style="rounded,filled", label="Начало jsonNumber()"];
+  in [shape=parallelogram, label="body, key"];
+  p1 [label="needle = \"\\\"\" + key + \"\\\"\""];
+  p2 [label="pos = body.find(needle)"];
+  d1 [shape=diamond, label="pos == npos?"];
+  r1 [shape=parallelogram, label="return 0.0"];
+  p3 [label="pos = body.find(':', pos + needle.size())"];
+  d2 [shape=diamond, label="pos == npos?"];
+  r2 [shape=parallelogram, label="return 0.0"];
+  p4 [label="begin = body.c_str() + pos + 1\nvalue = strtod(begin, &end)"];
+  d3 [shape=diamond, label="end == begin\nили !isfinite(value)?"];
+  r3 [shape=parallelogram, label="return 0.0"];
+  r4 [shape=parallelogram, label="return value"];
+  end [shape=box, style="rounded,filled", label="Конец"];
+
+  start -> in -> p1 -> p2 -> d1;
+  d1 -> r1 [label="да"];
+  d1 -> p3 [label="нет"];
+  p3 -> d2;
+  d2 -> r2 [label="да"];
+  d2 -> p4 [label="нет"];
+  p4 -> d3;
+  d3 -> r3 [label="да"];
+  d3 -> r4 [label="нет"];
+  r1 -> end [style=dashed];
+  r2 -> end [style=dashed];
+  r3 -> end [style=dashed];
+  r4 -> end;
+}

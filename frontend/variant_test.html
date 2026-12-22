@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Проверка модуля анализа затрат</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 28px; background: #f6f8fa; color: #111; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  .sub { color: #555; margin-bottom: 20px; }
+  .card { background: white; border: 1px solid #d0d7de; border-radius: 8px; padding: 16px 18px; margin-bottom: 14px; }
+  .status { font-weight: 700; font-size: 20px; }
+  .ok { color: #1a7f37; }
+  .bad { color: #cf222e; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .metric { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 10px 12px; }
+  .metric b { display: block; font-size: 20px; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { border: 1px solid #d0d7de; padding: 6px 8px; text-align: left; font-size: 14px; }
+  th { background: #f0f3f6; }
+  pre { background: #0d1117; color: #e6edf3; padding: 12px; border-radius: 6px; overflow: hidden; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Проверка индивидуального модуля</h1>
+<div class="sub">POST /api/v1.1/works/calc-individual · анализ структуры затрат</div>
+
+<div class="card">
+  <div id="status" class="status">Выполняется запрос…</div>
+  <div id="error" style="margin-top:8px"></div>
+</div>
+
+<div id="okBlock" style="display:none">
+  <div class="card grid">
+    <div class="metric">Сумма затрат, база<b id="baseTotal"></b></div>
+    <div class="metric">Сумма затрат, отчет<b id="currentTotal"></b></div>
+    <div class="metric">Рост затрат<b id="growth"></b></div>
+    <div class="metric">Затраты на 1 руб., база<b id="costBase"></b></div>
+    <div class="metric">Затраты на 1 руб., отчет<b id="costCurrent"></b></div>
+    <div class="metric">Себестоимость единицы, отчет<b id="unitCurrent"></b></div>
+  </div>
+  <div class="card">
+    <b>ABC-классификация</b>
+    <div id="abcSummary" style="margin:8px 0 10px"></div>
+    <table id="abcTable"><thead><tr><th>№</th><th>Код</th><th>Статья</th><th>Сумма</th><th>Доля, %</th><th>Накопл., %</th><th>Класс</th></tr></thead><tbody></tbody></table>
+  </div>
+</div>
+
+<div id="rawBlock" class="card" style="display:none">
+  <b>Ответ сервера</b>
+  <pre id="raw"></pre>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const mode = params.get('mode') || 'ok';
+
+const items = [
+  ['M01','Сырье и материалы','material',18500,20300],
+  ['M02','Покупные комплектующие','material',12300,13800],
+  ['M03','Топливо и энергия','material',4200,5100],
+  ['L01','Заработная плата основного персонала','labor',15600,17100],
+  ['S01','Страховые взносы основного персонала','social',4680,5130],
+  ['L02','Заработная плата АУП','labor',7200,7600],
+  ['S02','Страховые взносы АУП','social',2160,2280],
+  ['D01','Амортизация оборудования','depreciation',5400,5900],
+  ['D02','Амортизация зданий','depreciation',2100,2100],
+  ['O01','Аренда производственных помещений','other',3600,3600],
+  ['O02','Ремонт и обслуживание','other',2800,3300],
+  ['O03','Транспортные расходы','other',1900,2400],
+  ['O04','Прочие расходы','other',1700,1900]
+];
+
+async function run() {
+  const statusEl = document.getElementById('status');
+  const errorEl = document.getElementById('error');
+  try {
+    const loginRes = await fetch('http://localhost:8080/api/v1.1/auth/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({username:'user1', password:'user1'})
+    });
+    const login = await loginRes.json();
+    if (!login.token) throw new Error('Нет токена');
+
+    let payload;
+    if (mode === 'error') {
+      payload = {enterprise:'', base_year:2024, current_year:2025,
+        base_revenue:100, current_revenue:110, base_output:10, current_output:11,
+        items:[{code:'M01', name:'Сырье', group:'material', base:40, current:45}]};
+    } else {
+      payload = {enterprise:'ООО «Северный машиностроительный завод»',
+        base_year:2024, current_year:2025,
+        base_revenue:105000, current_revenue:112000,
+        base_output:12000, current_output:12600,
+        items: items.map(x => ({code:x[0], name:x[1], group:x[2], base:x[3], current:x[4]}))};
+    }
+
+    const res = await fetch('http://localhost:8080/api/v1.1/works/calc-individual', {
+      method:'POST',
+      headers:{'Content-Type':'application/json', 'Authorization':'Bearer '+login.token},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    statusEl.textContent = 'HTTP ' + res.status;
+    statusEl.className = 'status ' + (res.status === 200 ? 'ok' : 'bad');
+    document.getElementById('rawBlock').style.display = 'block';
+    document.getElementById('raw').textContent = JSON.stringify(data, null, 2).slice(0, 900);
+
+    if (res.status === 200) {
+      document.getElementById('okBlock').style.display = 'block';
+      document.getElementById('baseTotal').textContent = data.base_total.toLocaleString('ru-RU');
+      document.getElementById('currentTotal').textContent = data.current_total.toLocaleString('ru-RU');
+      document.getElementById('growth').textContent = data.growth_total_percent.toFixed(2) + ' %';
+      document.getElementById('costBase').textContent = data.cost_per_revenue.base.toFixed(4);
+      document.getElementById('costCurrent').textContent = data.cost_per_revenue.current.toFixed(4);
+      document.getElementById('unitCurrent').textContent = data.unit_cost.current.toFixed(4);
+      const counts = {A:0,B:0,C:0};
+      data.abc.forEach(x => counts[x.class]++);
+      document.getElementById('abcSummary').textContent = `A: ${counts.A} статьи, B: ${counts.B}, C: ${counts.C}`;
+      const tbody = document.querySelector('#abcTable tbody');
+      data.abc.slice(0, 7).forEach(x => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${x.position}</td><td>${x.code}</td><td>${x.name}</td><td>${x.current}</td><td>${x.share.toFixed(2)}</td><td>${x.cumulative.toFixed(2)}</td><td><b>${x.class}</b></td>`;
+        tbody.appendChild(tr);
+      });
+    } else {
+      errorEl.textContent = 'Ошибка валидации: ' + (data.error || 'нет текста');
+    }
+  } catch (e) {
+    statusEl.textContent = 'Ошибка запроса';
+    statusEl.className = 'status bad';
+    errorEl.textContent = e.message;
+  }
+}
+run();
+</script>
+</body>
+</html>
